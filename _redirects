@@ -1,0 +1,10 @@
+# Netlify Redirects Configuration
+
+# Redirect all 404s to index.html for SPA behavior
+/*    /index.html   200
+
+# Optional: Redirect old paths (if you had previous versions)
+# /old-path    /new-path    301
+
+# Optional: Redirect www to non-www (or vice versa)
+# https://www.your-domain.com/*    https://your-domain.com/:splat    301!

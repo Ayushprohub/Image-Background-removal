@@ -1,0 +1,30 @@
+{
+  "name": "web-demo",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "vite --host",
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "serve": "http-server . -p 3000 -o",
+    "deploy": "node deploy.js",
+    "deploy-github": "node deploy-to-github.js",
+    "auto-deploy": "node auto-deploy.js",
+    "final-deploy": "node final-deploy.js",
+    "setup": "node setup.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@imgly/background-removal": "^1.7.0",
+    "onnxruntime-web": "^1.21.0"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "vite": "^7.3.0"
+  }
+}

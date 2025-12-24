@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug - AI Background Removal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Debug Information</h1>
+    
+    <div id="status"></div>
+    
+    <h2>📋 System Check</h2>
+    <div id="checks"></div>
+    
+    <h2>📁 File Check</h2>
+    <div id="files"></div>
+    
+    <h2>🔧 Module Test</h2>
+    <div id="modules"></div>
+    
+    <h2>🌐 Network Test</h2>
+    <div id="network"></div>
+
+    <script>
+        const status = document.getElementById('status');
+        const checks = document.getElementById('checks');
+        const files = document.getElementById('files');
+        const modules = document.getElementById('modules');
+        const network = document.getElementById('network');
+
+        function addStatus(element, message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.textContent = message;
+            element.appendChild(div);
+        }
+
+        // System checks
+        addStatus(status, '🚀 Debug page loaded successfully', 'success');
+        
+        // Browser checks
+        addStatus(checks, `Browser: ${navigator.userAgent}`, 'info');
+        addStatus(checks, `WebAssembly supported: ${typeof WebAssembly !== 'undefined'}`, 
+                 typeof WebAssembly !== 'undefined' ? 'success' : 'error');
+        addStatus(checks, `ES Modules supported: ${typeof import !== 'undefined'}`, 
+                 typeof import !== 'undefined' ? 'success' : 'error');
+        addStatus(checks, `Current URL: ${window.location.href}`, 'info');
+
+        // File existence checks
+        const filesToCheck = [
+            '/app.js',
+            '/index.html', 
+            '/test.html',
+            '/manifest.json',
+            '/sample-image.webp'
+        ];
+
+        filesToCheck.forEach(async (file) => {
+            try {
+                const response = await fetch(file, { method: 'HEAD' });
+                addStatus(files, `${file}: ${response.status === 200 ? '✅ Found' : '❌ Not Found'}`, 
+                         response.status === 200 ? 'success' : 'error');
+            } catch (error) {
+                addStatus(files, `${file}: ❌ Error - ${error.message}`, 'error');
+            }
+        });
+
+        // Module import test
+        async function testModuleImport() {
+            try {
+                addStatus(modules, '🔄 Testing module import...', 'info');
+                
+                // Test if we can import the background removal library
+                const module = await import('@imgly/background-removal');
+                addStatus(modules, '✅ @imgly/background-removal imported successfully', 'success');
+                addStatus(modules, `Available functions: ${Object.keys(module).join(', ')}`, 'info');
+                
+            } catch (error) {
+                addStatus(modules, `❌ Module import failed: ${error.message}`, 'error');
+                console.error('Module import error:', error);
+            }
+        }
+
+        // Network connectivity test
+        async function testNetwork() {
+            try {
+                const response = await fetch('/package.json');
+                const data = await response.json();
+                addStatus(network, '✅ Local server connectivity working', 'success');
+                addStatus(network, `Project: ${data.name} v${data.version}`, 'info');
+            } catch (error) {
+                addStatus(network, `❌ Network error: ${error.message}`, 'error');
+            }
+        }
+
+        // Run tests
+        testModuleImport();
+        testNetwork();
+
+        // Console logging
+        console.log('🔍 Debug page loaded');
+        console.log('📍 Current location:', window.location);
+        console.log('🌐 User agent:', navigator.userAgent);
+    </script>
+</body>
+</html>

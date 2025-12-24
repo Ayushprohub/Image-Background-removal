@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Library Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .loading { background: #fff3cd; color: #856404; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        input[type="file"] {
+            margin: 20px 0;
+            padding: 10px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            width: 100%;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        #result img {
+            max-width: 100%;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Simple Background Removal Test</h1>
+    
+    <div id="status" class="status loading">Loading library...</div>
+    
+    <div id="interface" style="display: none;">
+        <input type="file" id="fileInput" accept="image/*">
+        <button id="processBtn" disabled>Process Image</button>
+        <div id="result"></div>
+    </div>
+
+    <script type="module">
+        const statusDiv = document.getElementById('status');
+        const interfaceDiv = document.getElementById('interface');
+        const fileInput = document.getElementById('fileInput');
+        const processBtn = document.getElementById('processBtn');
+        const resultDiv = document.getElementById('result');
+
+        function updateStatus(message, type = 'info') {
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        async function loadLibrary() {
+            try {
+                updateStatus('🔄 Importing background removal library...', 'loading');
+                
+                // Try different import methods
+                let removeBackground;
+                
+                try {
+                    // Method 1: Direct import
+                    const module = await import('@imgly/background-removal');
+                    removeBackground = module.removeBackground;
+                    updateStatus('✅ Library loaded successfully (Method 1)', 'success');
+                } catch (error1) {
+                    console.log('Method 1 failed:', error1);
+                    
+                    try {
+                        // Method 2: Try with .default
+                        const module = await import('@imgly/background-removal');
+                        removeBackground = module.default?.removeBackground || module.removeBackground;
+                        updateStatus('✅ Library loaded successfully (Method 2)', 'success');
+                    } catch (error2) {
+                        console.log('Method 2 failed:', error2);
+                        throw new Error(`Both import methods failed: ${error1.message}, ${error2.message}`);
+                    }
+                }
+
+                // Show interface
+                interfaceDiv.style.display = 'block';
+                
+                // Enable file processing
+                fileInput.addEventListener('change', (e) => {
+                    processBtn.disabled = !e.target.files.length;
+                });
+
+                processBtn.addEventListener('click', async () => {
+                    const file = fileInput.files[0];
+                    if (!file) return;
+
+                    try {
+                        updateStatus('🔄 Processing image...', 'loading');
+                        processBtn.disabled = true;
+
+                        const blob = await removeBackground(file, {
+                            model: 'medium',
+                            progress: (key, current, total) => {
+                                const percent = Math.round((current / total) * 100);
+                                updateStatus(`🔄 Processing: ${percent}%`, 'loading');
+                            }
+                        });
+
+                        const url = URL.createObjectURL(blob);
+                        resultDiv.innerHTML = `
+                            <h3>✅ Result:</h3>
+                            <img src="${url}" alt="Processed image" style="background: repeating-conic-gradient(#808080 0% 25%, transparent 0% 50%) 50% / 20px 20px;">
+                            <br>
+                            <a href="${url}" download="background-removed.png">Download Result</a>
+                        `;
+                        
+                        updateStatus('✅ Image processed successfully!', 'success');
+                        
+                    } catch (error) {
+                        updateStatus(`❌ Processing failed: ${error.message}`, 'error');
+                        console.error('Processing error:', error);
+                    } finally {
+                        processBtn.disabled = false;
+                    }
+                });
+
+            } catch (error) {
+                updateStatus(`❌ Failed to load library: ${error.message}`, 'error');
+                console.error('Library loading error:', error);
+                
+                // Show detailed error info
+                resultDiv.innerHTML = `
+                    <h3>❌ Error Details:</h3>
+                    <pre>${error.stack || error.message}</pre>
+                    <p><strong>Possible solutions:</strong></p>
+                    <ul>
+                        <li>Make sure the development server is running</li>
+                        <li>Check if node_modules/@imgly/background-removal exists</li>
+                        <li>Try refreshing the page</li>
+                        <li>Check browser console for more details</li>
+                    </ul>
+                `;
+            }
+        }
+
+        // Start loading
+        loadLibrary();
+    </script>
+</body>
+</html>

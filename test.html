@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Test</title>
+</head>
+<body>
+    <h1>Background Removal Test</h1>
+    <div id="status">Loading...</div>
+    <input type="file" id="fileInput" accept="image/*">
+    <div id="result"></div>
+    
+    <script type="module">
+        import { removeBackground } from '@imgly/background-removal';
+        
+        document.getElementById('status').textContent = 'Library loaded successfully!';
+        
+        document.getElementById('fileInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            document.getElementById('status').textContent = 'Processing...';
+            
+            try {
+                const blob = await removeBackground(file, {
+                    model: 'medium',
+                    progress: (key, current, total) => {
+                        const percent = Math.round((current / total) * 100);
+                        document.getElementById('status').textContent = `Processing: ${percent}%`;
+                    }
+                });
+                
+                const url = URL.createObjectURL(blob);
+                document.getElementById('result').innerHTML = `
+                    <h3>Result:</h3>
+                    <img src="${url}" style="max-width: 300px; background: repeating-conic-gradient(#808080 0% 25%, transparent 0% 50%) 50% / 20px 20px;">
+                `;
+                document.getElementById('status').textContent = 'Complete!';
+                
+            } catch (error) {
+                document.getElementById('status').textContent = `Error: ${error.message}`;
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+</html>
